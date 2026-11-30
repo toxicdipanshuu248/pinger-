@@ -23,6 +23,17 @@
 import sys as _sys
 import os as _os
 
+# Force UTF-8 stdout/stderr for Windows console and subprocess log files
+if _sys.platform == "win32":
+    try:
+        import io as _io
+        if hasattr(_sys.stdout, "reconfigure"):
+            _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        if hasattr(_sys.stderr, "reconfigure"):
+            _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 _IS_USERBOT = "--userbot" in _sys.argv or _os.environ.get("USERBOT_MODE") == "1"
 
 if _IS_USERBOT:
@@ -9956,6 +9967,8 @@ else:
             "USERBOT_OWNER_ID": str(owner_id_str),
             "HOSTER_OWNER_ID":  str(OWNER_ID),
             "USERBOT_MODE":     "1",
+            "PYTHONIOENCODING": "utf-8",
+            "PYTHONUTF8":       "1",
         })
         return env
 
@@ -9965,7 +9978,7 @@ else:
         try:
             env = _build_env(api_id, api_hash, session_string, owner_id_str)
             os.makedirs("userbot_logs", exist_ok=True)
-            log_file = open(f"userbot_logs/userbot_{uid}_slot{slot}.log", "a")
+            log_file = open(f"userbot_logs/userbot_{uid}_slot{slot}.log", "a", encoding="utf-8", errors="replace")
             proc = subprocess.Popen(
                 [sys.executable, _this_file(), "--userbot"],
                 env=env,
